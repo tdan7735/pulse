@@ -16,7 +16,7 @@ struct Provider: TimelineProvider {
             UsageCard(sample:entry.sample).containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("Pulse")
-        .description("Codex and ChatGPT usage")
+        .description("Remaining Codex usage and reset times")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
