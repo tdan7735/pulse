@@ -1,0 +1,13 @@
+namespace usage
+
+test "remaining percentage" {
+    assert remaining(24) == 76
+    assert remaining(100) == 0
+    assert remaining(101) == -1
+}
+
+@export("pulse_remaining")
+pub fn remaining(used: i32) -> i32 {
+    if used < 0 || used > 100 { return -1 }
+    100 - used
+}

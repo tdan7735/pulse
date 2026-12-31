@@ -1,0 +1,5 @@
+Package {
+    name: "usage"
+    ffi: Ffi { symbols: ["pulse_remaining"] }
+    version: "0.1.0"
+}

@@ -1,0 +1,51 @@
+name: Pulse
+settings:
+  MACOSX_DEPLOYMENT_TARGET: '15.0'
+  SWIFT_VERSION: '5.0'
+  ENABLE_APP_SANDBOX: YES
+  MARKETING_VERSION: '1.0'
+  CURRENT_PROJECT_VERSION: 1
+targets:
+  Pulse:
+    platform: macOS
+    type: application
+    sources: [App, Shared]
+    entitlements:
+      path: App/Pulse.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.dannytran.Pulse]
+    preBuildScripts:
+      - name: Build Blood
+        outputFiles: ["$(DERIVED_FILE_DIR)/pulse.h", "$(DERIVED_FILE_DIR)/libusage.a"]
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          cd "$SRCROOT/usage"
+          "$HOME/.blood/bin/blood" build usage --emit staticlib --emit-header "$DERIVED_FILE_DIR/pulse.h" -o "$DERIVED_FILE_DIR/libusage.a"
+    settings:
+      ENABLE_USER_SCRIPT_SANDBOXING: NO
+      ENABLE_APP_SANDBOX: NO
+      INFOPLIST_KEY_LSUIElement: YES
+      SWIFT_OBJC_BRIDGING_HEADER: $(DERIVED_FILE_DIR)/pulse.h
+      OTHER_LDFLAGS: $(inherited) $(DERIVED_FILE_DIR)/libusage.a
+      ARCHS: arm64
+      PRODUCT_BUNDLE_IDENTIFIER: dev.dannytran.Pulse
+      GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: UsageWidget
+  UsageWidget:
+    platform: macOS
+    type: app-extension
+    sources: [Widget, Shared]
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [group.dev.dannytran.Pulse]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.dannytran.Pulse.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
